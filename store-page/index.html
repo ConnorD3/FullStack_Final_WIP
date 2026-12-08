@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Best Buy</title>
+    <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <header class="header">
+  <img src="bb-Logo.png" class="logo-img">
+  <h1>Welcome to Best Buy!</h1>
+  <div class="cart-link">
+    <h3>Cart</h3>
+    <hr>
+    <button class="checkout-button" id="checkout-button">Checkout</button>
+    <dialog id="submit-modal">
+	    <h3>Current Cart:</h3>
+        <div id="cart-items-container"></div>
+        <hr>
+        <p><strong>Total: <span id="cart-grand-total">$0.00</span></strong></p>
+		<button type="button" id="close-modal">Purchase items</button>
+        <button type="button" id="back-button">Back</button>
+    </dialog>
+  </div>
+  </header>
+  <main>
+  <h2>Please explore our wide range of top tier devices.</h2>
+  <div id="container"></div>
+  </main>
+  <footer>
+
+  </footer>
+  <script src="store.js"></script>
+</body>
+</html>

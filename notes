@@ -1,0 +1,27 @@
+Design considerations
+-customer can place and order and an employee can fill it
+-Use Azure managed message broker(Azure service bus)
+-business analytics should be relevant to Best Buy manager(sales over time, customer metrics)
+-use Azure managed analytics service(Azure Stream analytics)
+-containerize and deploy application through AKS
+-use configMaps and Secrets for configuration
+-use github actions to build and deploy each independently deployable app component
+
+Costs
+-explain why each azure component is necessary and justifies the cost
+-estimate monthly cost in CAD for each service and solution as a whole at 10000 orders per month
+-state region, tiers, and usage assumptions
+-cite pricing sources
+
+Submission items
+README with:
+    -archit diagram
+    -design and pricing explanation
+    -AI acknowledgement
+    -table with links to each app component github repo and docker image
+    -youtube link to pitch demonstrating an order moving through system, showing analytics result, and you defending your design and cost estimates, demonstrate one CI/CD pipeline action(ie make a code change and show it updates automatically)
+    -Challenges faced(can net marks even if component does not fully work)
+
+Deployment Files/ dir with Kube manifests(.yaml)
+
+**Please do not forget to make multiple commits during development
