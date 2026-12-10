@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bestbuy-db-api
+  name: bestbuy-db-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bestbuy-db-api
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: bestbuy-db-api
+    spec:
+      containers:
+      - image: connord3/bestbuy-db-api:1.0
+        imagePullPolicy: Always
+        name: bestbuy-db-api
+        ports:
+        - containerPort: 8000
+        resources: {}
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: bestbuy-db-api
+  name: bestbuy-db-api
+spec:
+  ports:
+  - name: 8000-8000
+    port: 8000
+    protocol: TCP
+    targetPort: 8000
+  selector:
+    app: bestbuy-db-api
+  type: ClusterIP
+status:
+  loadBalancer: {}

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bestbuy-product-server
+  name: bestbuy-product-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bestbuy-product-server
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: bestbuy-product-server
+    spec:
+      containers:
+      - image: connord3/bestbuy-product-server:1.0
+        imagePullPolicy: Always
+        name: bestbuy-product-server
+        ports:
+        - containerPort: 5000
+        resources: {}
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: bestbuy-product-server
+  name: bestbuy-product-server
+spec:
+  ports:
+  - name: 5000-5000
+    port: 5000
+    protocol: TCP
+    targetPort: 5000
+  selector:
+    app: bestbuy-product-server
+  type: ClusterIP
+status:
+  loadBalancer: {}

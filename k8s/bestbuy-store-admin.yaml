@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bestbuy-store-admin
+  name: bestbuy-store-admin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bestbuy-store-admin
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: bestbuy-store-admin
+    spec:
+      containers:
+      - image: connord3/bestbuy-store-admin:1.0
+        imagePullPolicy: Always
+        name: bestbuy-store-admin
+        ports:
+        - containerPort: 80
+        resources: {}
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: bestbuy-store-admin
+  name: bestbuy-store-admin
+spec:
+  ports:
+  - name: 80-80
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: bestbuy-store-admin
+  type: LoadBalancer
+status:
+  loadBalancer: {}

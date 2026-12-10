@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: bestbuy-order-producer
+  name: bestbuy-order-producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bestbuy-order-producer
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: bestbuy-order-producer
+    spec:
+      containers:
+      - image: connord3/bestbuy-order-producer:1.0
+        imagePullPolicy: Always
+        name: bestbuy-order-producer
+        ports:
+        - containerPort: 5050
+        resources: {}
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: bestbuy-order-producer
+  name: bestbuy-order-producer
+spec:
+  ports:
+  - name: 5050-5050
+    port: 5050
+    protocol: TCP
+    targetPort: 5050
+  selector:
+    app: bestbuy-order-producer
+  type: ClusterIP
+status:
+  loadBalancer: {}
