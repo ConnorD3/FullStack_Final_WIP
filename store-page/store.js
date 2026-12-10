@@ -1,12 +1,12 @@
 let cart = [];
 
+const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL || "";
 async function loadProducts() {
   const container = document.getElementById('container');
   const fragment = document.createDocumentFragment();
-  const API_BASE_URL = 'http://bestbuy-product-server:5000';
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/data`);
+    const response = await fetch("/api/data");
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
@@ -19,7 +19,7 @@ async function loadProducts() {
     items.forEach((item) => {
       const div = document.createElement('div');
       div.className = 'uniform-box';
-      const imageUrl = `${API_BASE_URL}${item.image}`;
+      const imageUrl = `${item.image}`;
 
       div.innerHTML = `
         <div class="product-image">
@@ -126,7 +126,7 @@ async function sendCart(cartData) {
   console.log("Sending payload to backend:", JSON.stringify(cartData));
 
   try {
-    const response = await fetch("http://bestbuy-order-producer:5050/api/cart", {
+    const response = await fetch("/api/cart", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
