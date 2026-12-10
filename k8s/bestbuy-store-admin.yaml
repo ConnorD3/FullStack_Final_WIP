@@ -17,6 +17,9 @@ spec:
     spec:
       containers:
       - image: connord3/bestbuy-store-admin:1.0
+        envFrom:                      # <-- Add these 3 lines
+            - secretRef:                # <--
+                name: store-admin-secret
         imagePullPolicy: Always
         name: bestbuy-store-admin
         ports:

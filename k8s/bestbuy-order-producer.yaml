@@ -17,6 +17,9 @@ spec:
     spec:
       containers:
       - image: connord3/bestbuy-order-producer:1.0
+        envFrom:                      # <-- Add these 3 lines
+            - secretRef:                # <--
+                name: order-producer-secret
         imagePullPolicy: Always
         name: bestbuy-order-producer
         ports:

@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SQL_CONN_STR = os.environ[SQL_CONN_STR]
+SQL_CONN_STR = os.environ["SQL_CONN_STR"]
 
 
 from datetime import datetime, timezone
