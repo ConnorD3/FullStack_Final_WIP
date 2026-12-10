@@ -1,5 +1,3 @@
-fastapi
-uvicorn
-azure-servicebus
+fastapi[standard]
+uvicorn[standard]
 aioodbc
-python-dotenv

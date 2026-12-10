@@ -1,35 +1,53 @@
 let cart = [];
-function generateDivs(n) {
+
+async function loadProducts() {
   const container = document.getElementById('container');
   const fragment = document.createDocumentFragment();
+  const API_BASE_URL = 'http://127.0.0.1:5000';
 
-  container.innerHTML = '';
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/data`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
 
-  for (let i = 0; i < n; i++) {
-    const div = document.createElement('div');
-    div.className = 'uniform-box';
-    div.innerHTML = `
-      <div class="product-image">
-      <img src="/home/connord/projects/FullstackApp/product-serve/resources/robco-assistant.jpg" alt="Wireless Headphones">
-      </div>
-      <div class="product-info">
-        <h3 class="product-title">Wireless Noise-Canceling Headphones</h3>
-        <p class="product-description">Over-ear Bluetooth headphones with 30-hour battery life.</p>
-        <span class="product-price">$149.99</span>
-        <div class="quantity-selector">
-          <label for="qty-${i}">Qty:</label>
-          <input type="number" id="qty-${i}" class="quantity-input" value="1" min="1" max="99">
+    const data = await response.json();
+    const items = data.items.sample_items || data.items; 
+
+    container.innerHTML = '';
+
+    items.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'uniform-box';
+      const imageUrl = `${API_BASE_URL}${item.image}`;
+
+      div.innerHTML = `
+        <div class="product-image">
+          <img src="${imageUrl}" alt="${item.name}">
         </div>
-        <button type="button" class="add-to-cart-btn">Add to Cart</button>
-      </div>
-  `; 
-    fragment.appendChild(div);
-  }
+        <div class="product-info">
+          <h3 class="product-title">${item.name}</h3>
+          <p class="product-description">${item.description || ''}</p>
+          <span class="product-price">$${Number(item.price).toFixed(2)}</span>
+          <div class="quantity-selector">
+            <label for="qty-${item.id}">Qty:</label>
+            <input type="number" id="qty-${item.id}" class="quantity-input" value="1" min="1" max="99">
+          </div>
+          <button type="button" class="add-to-cart-btn" data-id="${item.id}">Add to Cart</button>
+        </div>
+      `;
+      fragment.appendChild(div);
+    });
 
-  container.appendChild(fragment);
+    container.appendChild(fragment);
+
+  } catch (error) {
+    console.error('Failed to load products:', error);
+    container.innerHTML = '<p>Unable to load products. Make sure the Flask server is running.</p>';
+  }
 }
 
-generateDivs(12);
+loadProducts();
 
 document.getElementById('container').addEventListener('click', (event) => {
   if (!event.target.classList.contains('add-to-cart-btn')) return;
@@ -113,7 +131,7 @@ async function sendCart(cartData) {
   console.log("Sending payload to backend:", JSON.stringify(cartData));
 
   try {
-    const response = await fetch("http://127.0.0.1:5000/api/cart", {
+    const response = await fetch("http://127.0.0.1:5050/api/cart", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

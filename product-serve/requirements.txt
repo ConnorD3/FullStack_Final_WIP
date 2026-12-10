@@ -1,0 +1,5 @@
+Flask
+Flask-Cors
+azure-storage-blob
+dotenv
+

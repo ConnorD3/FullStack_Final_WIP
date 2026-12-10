@@ -1,0 +1,47 @@
+{
+  "sample_items": [
+    {
+      "id": 1,
+      "name": "Series 3200 Laptop",
+      "price": 1299.99,
+      "image": "/resources/series-3200-laptop.jpg",
+      "description": "Sleek and fast, this laptop covers all uses from school reports to financial reports."
+    },
+    {
+      "id": 2,
+      "name": "ZPhone Generation 4",
+      "price": 959.99,
+      "image": "/resources/zphone-gen-4.jpg",
+      "description": "Mango inc's newest generation of phone to put the power of every device you may need in the palm of your hand."
+    },
+    {
+      "id": 3,
+      "name": "QWERTY Gaming Desktop",
+      "price": 1709.99,
+      "image": "/resources/qwerty-desktop.jpg",
+      "description": "For all your modern gaming needs, with top of the line hardware lag is a thing of the past."
+    },
+    {
+      "id": 4,
+      "name": "Robco Robot Assistant",
+      "price": 7999.99,
+      "image": "/resources/robco-assistant.jpg",
+      "description": "This robot assistant helps with any household task."
+    },
+    {
+      "id": 5,
+      "name": "Cortado Thought-Pod Business Laptop",
+      "price": 1059.99,
+      "image": "/resources/cortado-thought.jpg",
+      "description": "Sturdy and robust machine will meet all your business needs."
+    },
+    {
+      "id": 6,
+      "name": "Sungsam Nebula Smart Phone",
+      "price": 359.89,
+      "image": "/resources/sungsam-nebula.jpg",
+      "description": "The latest and greatest smart phone from the most used brand worldwide."
+    }
+  ]
+}
+

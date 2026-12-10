@@ -1,28 +1,53 @@
-from flask import Flask, jsonify, request
+import json
+import os
+from dotenv import load_dotenv
+from flask import Flask, jsonify
 from flask_cors import CORS
+from azure.storage.blob import BlobServiceClient
 
-app = Flask(__name__)
-# Enable CORS so your frontend can make requests to this API
+# Maps URLs starting with /resources to your local 'resources' folder
+app = Flask(__name__, static_url_path='/resources', static_folder='resources')
 CORS(app)
 
-# Sample data
-sample_items = [
-    {"id": 1, "name": "Series 3200 Laptop", "price": 1299.99, "image": "/resources/series-3200-laptop.jpg"},
-    {"id": 2, "name": "ZPhone Generation 4", "price": 959.99 "image": "/resources/zphone-gen-4.jpg"},
-    {"id": 3, "name": "QWERTY Gaming Desktop", "price": 1709.99 "image": "/resources/qwerty-desktop.jpg"},
-    {"id": 4, "name": "Robco Robot Assistant", "price": 7999.99 "image": "/resources/robco-assistant.jpg"},
-    {"id": 5, "name": "Cortado Thought-Pod Business Laptop", "price": 1059.99 "image": "/resources/cortado-thought.jpg"},
-    {"id": 6, "name": "Sungsam Nebula Smart Phone", "price": 359.89 "image": "/resources/sungsam-nebula.jpg"}
-]
+load_dotenv()
 
-# Basic GET route returning JSON
+CONNECTION_STRING = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
+CONTAINER_NAME = os.getenv("CONTAINER_NAME")
+BLOB_NAME = os.getenv("BLOB_NAME")  # Use "folder/sample_items.json" if nested in virtual directories
+
+if not CONNECTION_STRING:
+  raise ValueError(
+      "CONNECTION_STRING is missing. Check your environment variables or .env"
+      " file."
+  )
+# Initialize the BlobServiceClient once when the app starts
+blob_service_client = BlobServiceClient.from_connection_string(CONNECTION_STRING)
+
+
 @app.route("/api/data", methods=["GET"])
 def get_data():
-    return jsonify({
-        "status": "success",
-        "items": sample_items
-    }), 200
+    try:
+        # Point directly to the specific container and blob
+        blob_client = blob_service_client.get_blob_client(
+            container=CONTAINER_NAME, 
+            blob=BLOB_NAME
+        )
+        
+        # Download the blob content into memory and decode it
+        blob_bytes = blob_client.download_blob().readall()
+        raw_data = json.loads(blob_bytes.decode("utf-8"))
+
+        return jsonify({
+            "status": "success",
+            "items": raw_data["sample_items"]
+        }), 200
+
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        }), 500
 
 if __name__ == "__main__":
-    # Runs on http://127.0.0.1:5000
     app.run(debug=True, port=5000)
+

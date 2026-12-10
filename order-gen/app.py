@@ -137,4 +137,4 @@ def view_history():
     return render_template_string(html, total_orders=len(history), payload=formatted_json)
 
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    app.run(port=5050, debug=True)
