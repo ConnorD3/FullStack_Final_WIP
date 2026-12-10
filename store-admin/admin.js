@@ -1,6 +1,6 @@
 const mainContent = document.getElementById("portal-content");
 
-const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL || "http://localhost:8000";
+const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL || "http://bestbuy-db-api:8000";
 const DEFAULT_PRODUCT_IMAGE = window.APP_CONFIG?.DEFAULT_PRODUCT_IMAGE || "/resources/default-product.png";
 
 const views = {

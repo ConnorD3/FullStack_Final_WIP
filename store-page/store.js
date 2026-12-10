@@ -3,7 +3,7 @@ let cart = [];
 async function loadProducts() {
   const container = document.getElementById('container');
   const fragment = document.createDocumentFragment();
-  const API_BASE_URL = 'http://127.0.0.1:5000';
+  const API_BASE_URL = 'http://bestbuy-product-server:5000';
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/data`);
@@ -126,7 +126,7 @@ async function sendCart(cartData) {
   console.log("Sending payload to backend:", JSON.stringify(cartData));
 
   try {
-    const response = await fetch("http://127.0.0.1:5050/api/cart", {
+    const response = await fetch("http://bestbuy-order-producer:5050/api/cart", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
