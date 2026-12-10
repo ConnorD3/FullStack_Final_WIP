@@ -1,3 +1,7 @@
 fastapi[standard]
 uvicorn[standard]
 aioodbc
+azure-storage-blob
+python-dotenv
+pydantic
+azure-servicebus

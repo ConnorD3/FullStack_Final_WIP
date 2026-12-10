@@ -30,7 +30,7 @@ async def run_consumer():
                     for msg in messages:
                         msg_id = str(msg.message_id)
                         try:
-                            raw_body = b"".join([b async for b in msg.body]).decode("utf-8")
+                            raw_body = b"".join(msg.body).decode("utf-8")
                             payload = json.loads(raw_body)
 
                             await insert_event(msg_id, payload)

@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify, render_template_string
 from flask_cors import CORS
 from datetime import datetime
+from dotenv import load_dotenv
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
 import os
 import json
@@ -9,9 +10,11 @@ import uuid
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}}, allow_headers=["Content-Type"], methods=["GET", "POST", "OPTIONS"])
 
+load_dotenv()
+
 # Load Azure Service Bus settings from environment variables (safe for production)
 SERVICE_BUS_CONN_STR = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
-QUEUE_NAME = os.getenv("AZURE_SERVICEBUS_QUEUE_NAME", "cart-orders")
+QUEUE_NAME = os.getenv("AZURE_SERVICEBUS_QUEUE_NAME")
 
 latest_payload = {
     "timestamp": None,

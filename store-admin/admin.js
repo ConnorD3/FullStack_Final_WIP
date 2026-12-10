@@ -45,9 +45,55 @@ const views = {
       <label>Description: <input type="text" name="description" required></label><br><br>
       <label>Price: <input type="number" step="0.01" name="price" required></label><br><br>
       <button type="submit">Save Product</button>
+      <p id="product-form-status"></p>
     </form>
   `
 };
+
+function setupProductForm() {
+  const form = document.getElementById("add-product-form");
+  const statusEl = document.getElementById("product-form-status");
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = "Saving product...";
+
+    const formData = new FormData(form);
+    const payload = {
+      name: formData.get("name").trim(),
+      description: formData.get("description").trim(),
+      price: parseFloat(formData.get("price")),
+      image: "/resources/default-product.png"
+    };
+	  try {
+      const response = await fetch(`http://localhost:8000/api/sample-items`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || `Request failed with status ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (statusEl) statusEl.textContent = `Saved "${result.json_item.name}" (ID #${result.json_item.id})!`;
+      form.reset();
+    } catch (error) {
+      console.error("Failed to save product:", error);
+      statusEl.textContent = `Error: ${error.message}`;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+}
 
 function loadView(viewName) {
   mainContent.innerHTML = views[viewName] || "<p>Page not found</p>";

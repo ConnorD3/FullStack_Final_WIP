@@ -1,31 +1,71 @@
 import asyncio
 import logging
 import uuid
+import json
+import os
 from uuid import UUID
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from azure.storage.blob import BlobClient
+from dotenv import load_dotenv
+from pydantic import BaseModel
 
-# from consumer import run_consumer
-from query import get_unapproved_orders, get_approved_orders, approve_order_in_db, get_total_revenue, get_items_sold_counts, get_total_orders
+load_dotenv()
+
+from consumer import run_consumer
+from query import get_unapproved_orders, get_approved_orders, approve_order_in_db, get_total_revenue, get_items_sold_counts, get_total_orders, add_item
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
+blob_client = BlobClient.from_connection_string(
+    conn_str=os.environ["AZURE_STORAGE_CONNECTION_STRING"],
+    container_name=os.environ["CONTAINER_NAME"],
+    blob_name=os.environ["BLOB_NAME"],
+)
 
-#@asynccontextmanager
-#async def lifespan(app: FastAPI):
+class SampleItemCreate(BaseModel):
+    name: str
+    price: float
+    image: str
+    description: str
+
+def _append_item_to_blob(item_data: dict) -> dict:
+    # 1. Download existing JSON from Azure Blob Storage
+    data = json.loads(blob_client.download_blob().readall())
+    items = data.setdefault("sample_items", [])
+
+    # 2. Generate the next incremented int ID based on existing IDs in the file
+    next_id = max((item.get("id", 0) for item in items), default=0) + 1
+
+    new_record = {
+        "id": next_id,
+        "name": item_data["name"],
+        "price": item_data["price"],
+        "image": item_data["image"],
+        "description": item_data["description"],
+    }
+
+    # 3. Append and re-upload the updated JSON
+    items.append(new_record)
+    blob_client.upload_blob(json.dumps(data, indent=2), overwrite=True)
+
+    return new_record
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     # Start the Service Bus consumer in the background on startup
-#    consumer_task = asyncio.create_task(run_consumer())
-#    yield
+    consumer_task = asyncio.create_task(run_consumer())
+    yield
     # Gracefully cancel the consumer when the API shuts down
-#    consumer_task.cancel()
-#    try:
-#        await consumer_task
-#    except asyncio.CancelledError:
-#        logging.info("Service Bus consumer stopped gracefully.")
+    consumer_task.cancel()
+    try:
+        await consumer_task
+    except asyncio.CancelledError:
+        logging.info("Service Bus consumer stopped gracefully.")
 
 
-app = FastAPI(title="Service Bus & Dashboard API")#, lifespan=lifespan)PLEASE RE-ADD WHEN THE CONSUMER NEEDS TO BE HERE
+app = FastAPI(title="Service Bus & Dashboard API", lifespan=lifespan)#PLEASE RE-ADD WHEN THE CONSUMER NEEDS TO BE HERE
 
 # Enable CORS so your JS frontend can fetch data without browser blocks
 app.add_middleware(
@@ -42,6 +82,21 @@ async def health_check():
     """Health check endpoint for container orchestrators."""
     return {"status": "healthy"}
 
+@app.post("/api/sample-items")
+async def create_sample_item(item: SampleItemCreate):
+    """Inserts the item name into Azure SQL and appends the full record to sample_items.json."""
+    try:
+        db_item = await add_item(item.name)
+        json_item = await asyncio.to_thread(_append_item_to_blob, item.model_dump())
+
+        return {
+            "message": "Item added successfully",
+            "db_item": db_item,
+            "json_item": json_item,
+        }
+    except Exception as e:
+        logging.error(f"Error adding sample item: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to add item: {str(e)}")
 
 @app.get("/api/orders/unapproved")
 async def fetch_unapproved_orders():
