@@ -7,12 +7,12 @@ import os
 import json
 import uuid
 
+load_dotenv()
+
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}}, allow_headers=["Content-Type"], methods=["GET", "POST", "OPTIONS"])
 
-load_dotenv()
 
-# Load Azure Service Bus settings from environment variables (safe for production)
 SERVICE_BUS_CONN_STR = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 QUEUE_NAME = os.getenv("AZURE_SERVICEBUS_QUEUE_NAME")
 
@@ -60,12 +60,10 @@ def publish_to_broker(payload: list | dict):
     """Serializes JSON data and pushes it to an Azure Service Bus queue."""
     json_body = json.dumps(payload)
 
-    # Local fallback if Azure credentials aren't configured yet
     if not SERVICE_BUS_CONN_STR:
         print(f"[MOCK BROKER -> {QUEUE_NAME}] Would publish payload: {json_body}")
         return False
 
-    # Connect to Azure Service Bus and send the JSON message
     with ServiceBusClient.from_connection_string(conn_str=SERVICE_BUS_CONN_STR) as client:
         with client.get_queue_sender(queue_name=QUEUE_NAME) as sender:
             message = ServiceBusMessage(
@@ -140,4 +138,6 @@ def view_history():
     return render_template_string(html, total_orders=len(history), payload=formatted_json)
 
 if __name__ == "__main__":
-    app.run(port=5050, debug=True)
+    port = int(os.getenv("FLASK_PORT", 5050))
+    debug_mode = os.getenv("FLASK_DEBUG", "False").lower() == "true"
+    app.run(port=port, debug=debug_mode)

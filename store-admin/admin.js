@@ -1,6 +1,8 @@
 const mainContent = document.getElementById("portal-content");
 
-// 1. Define the HTML templates for each view
+const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL || "http://localhost:8000";
+const DEFAULT_PRODUCT_IMAGE = window.APP_CONFIG?.DEFAULT_PRODUCT_IMAGE || "/resources/default-product.png";
+
 const views = {
   metrics: `
     <h2>Portal Metrics</h2>
@@ -70,7 +72,7 @@ function setupProductForm() {
       image: "/resources/default-product.png"
     };
 	  try {
-      const response = await fetch(`http://localhost:8000/api/sample-items`, {
+      const response = await fetch(`${API_BASE_URL}/api/sample-items`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -108,7 +110,6 @@ function loadView(viewName) {
   }
 }
 
-// 3. Navigation Listeners
 document.querySelectorAll(".nav-btn").forEach(button => {
   button.addEventListener("click", (event) => {
     const selectedView = event.target.getAttribute("data-view");
@@ -119,19 +120,17 @@ document.querySelectorAll(".nav-btn").forEach(button => {
 
 async function waitingOrders() {
   try {
-    const response = await fetch("http://localhost:8000/api/orders/unapproved");
+    const response = await fetch(`${API_BASE_URL}/api/orders/unapproved`);
     const result = await response.json();
 
      const countEl = document.getElementById("order-count");
     const container = document.getElementById("awaiting-container");
 
-    // Guard clause: Stop if user navigated away before fetch finished
     if (!countEl || !container) return;
     countEl.textContent = result.count;
 
-   container.innerHTML = ""; // Clear any existing content
+   container.innerHTML = ""; 
 
-    // 3. Loop through each object in result.data and print it to the page
     result.data.forEach(order => {
       const orderCard = document.createElement("div");
       orderCard.style.border = "1px solid #ccc";
@@ -146,10 +145,8 @@ async function waitingOrders() {
         const approveBtn = document.createElement("button");
       approveBtn.textContent = "Approve Order";
 
-      // 2. Attach click event to call the backend
       approveBtn.addEventListener("click", () => approveOrder(order.OrderId));
 
-      // 3. Add the button to the card, and the card to the container
       orderCard.appendChild(approveBtn);
       container.appendChild(orderCard);
     });
@@ -159,24 +156,21 @@ async function waitingOrders() {
   }
 }
 
-// Call the function when the page loads
 
 async function readyOrders() {
   try {
-    const response = await fetch("http://localhost:8000/api/orders/approved");
+    const response = await fetch(`${API_BASE_URL}/api/orders/approved`);
     const result = await response.json();
 
     const countEl = document.getElementById("approved-count");
     const container = document.getElementById("approved-container");
 
-    // Guard clause: Stop if user navigated away before fetch finished
     if (!countEl || !container) return;
 
     countEl.textContent = result.count;
 
-    container.innerHTML = ""; // Clear any existing content
+    container.innerHTML = "";
 
-    // 3. Loop through each object in result.data and print it to the page
     result.data.forEach(order => {
       const orderCard = document.createElement("div");
       orderCard.style.border = "1px solid #ccc";
@@ -197,12 +191,10 @@ async function readyOrders() {
   }
 }
 
-// Call the function when the page loads
 
 async function approveOrder(orderId) {
   try {
-    // Adjust the URL and method (PATCH, PUT, or POST) to match your backend route
-    const response = await fetch(`http://localhost:8000/api/orders/approve/${orderId}`, {
+    const response = await fetch(`${API_BASE_URL}/api/orders/approve/${orderId}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json"
@@ -211,7 +203,6 @@ async function approveOrder(orderId) {
     });
 
     if (response.ok) {
-      // Reload the list so the newly approved order disappears from the unapproved view
       waitingOrders();
       readyOrders();
     } else {
@@ -232,25 +223,22 @@ async function loadMetrics() {
   const itemsBody = document.getElementById("metric-items-body");
 
   try {
-    const response = await fetch("http://localhost:8000/api/metrics");
+    const response = await fetch(`${API_BASE_URL}/api/metrics`);
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
     const data = await response.json();
 
-    // 1. Format and display Total Revenue (e.g., $1,450.75)
     const formattedRevenue = new Intl.NumberFormat("en-CA", {
       style: "currency",
       currency: "CAD",
     }).format(data.total_revenue);
     revenueEl.textContent = formattedRevenue;
 
-    // 2. Display Total Orders
     ordersEl.textContent = data.total_orders.toLocaleString();
 
-    // 3. Populate the Items Sold table
-    itemsBody.innerHTML = ""; // Clear loading row
+    itemsBody.innerHTML = ""; 
 
     if (!data.items_sold || data.items_sold.length === 0) {
       itemsBody.innerHTML = `<tr><td colspan="2">No items sold yet.</td></tr>`;

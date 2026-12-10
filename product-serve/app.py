@@ -5,35 +5,31 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from azure.storage.blob import BlobServiceClient
 
-# Maps URLs starting with /resources to your local 'resources' folder
+load_dotenv()
+
 app = Flask(__name__, static_url_path='/resources', static_folder='resources')
 CORS(app)
 
-load_dotenv()
-
 CONNECTION_STRING = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
 CONTAINER_NAME = os.getenv("CONTAINER_NAME")
-BLOB_NAME = os.getenv("BLOB_NAME")  # Use "folder/sample_items.json" if nested in virtual directories
+BLOB_NAME = os.getenv("BLOB_NAME")  
 
 if not CONNECTION_STRING:
   raise ValueError(
       "CONNECTION_STRING is missing. Check your environment variables or .env"
       " file."
   )
-# Initialize the BlobServiceClient once when the app starts
 blob_service_client = BlobServiceClient.from_connection_string(CONNECTION_STRING)
 
 
 @app.route("/api/data", methods=["GET"])
 def get_data():
     try:
-        # Point directly to the specific container and blob
         blob_client = blob_service_client.get_blob_client(
             container=CONTAINER_NAME, 
             blob=BLOB_NAME
         )
         
-        # Download the blob content into memory and decode it
         blob_bytes = blob_client.download_blob().readall()
         raw_data = json.loads(blob_bytes.decode("utf-8"))
 
@@ -49,5 +45,7 @@ def get_data():
         }), 500
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.getenv("FLASK_PORT", 5000))
+    debug_mode = os.getenv("FLASK_DEBUG", "False").lower() == "true"
+    app.run(debug=debug_mode, port=port)
 

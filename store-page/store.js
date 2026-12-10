@@ -52,7 +52,6 @@ loadProducts();
 document.getElementById('container').addEventListener('click', (event) => {
   if (!event.target.classList.contains('add-to-cart-btn')) return;
 
-  // Find the parent product card to extract its specific data
   const card = event.target.closest('.uniform-box');
   const title = card.querySelector('.product-title').textContent.trim();
   const unitPrice = parseFloat(card.querySelector('.product-price').textContent.replace('$', ''));
@@ -63,7 +62,6 @@ document.getElementById('container').addEventListener('click', (event) => {
 });
 
 function addToCart(name, unitPrice, quantity) {
-  // Check if the item is already in the cart
   const existingItem = cart.find(item => item.name === name);
 
   if (existingItem) {
@@ -80,7 +78,6 @@ function addToCart(name, unitPrice, quantity) {
   console.log("Current Cart:", cart);
 }
 
-// 2. Render the cart contents inside the modal
 function renderCart() {
   const cartList = document.getElementById("cart-items-container");
   const cartTotalEl = document.getElementById("cart-grand-total");
@@ -112,10 +109,8 @@ function renderCart() {
 function getSessionUserId() {
   const STORAGE_KEY = 'session_user_id';
 
-  // 1. Check if an ID already exists for this tab/session
   let userId = sessionStorage.getItem(STORAGE_KEY);
 
-  // 2. If not, generate a new cryptographically secure UUID and save it
   if (!userId) {
     userId = crypto.randomUUID();
     sessionStorage.setItem(STORAGE_KEY, userId);

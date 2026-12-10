@@ -31,11 +31,9 @@ class SampleItemCreate(BaseModel):
     description: str
 
 def _append_item_to_blob(item_data: dict) -> dict:
-    # 1. Download existing JSON from Azure Blob Storage
     data = json.loads(blob_client.download_blob().readall())
     items = data.setdefault("sample_items", [])
 
-    # 2. Generate the next incremented int ID based on existing IDs in the file
     next_id = max((item.get("id", 0) for item in items), default=0) + 1
 
     new_record = {
@@ -46,7 +44,6 @@ def _append_item_to_blob(item_data: dict) -> dict:
         "description": item_data["description"],
     }
 
-    # 3. Append and re-upload the updated JSON
     items.append(new_record)
     blob_client.upload_blob(json.dumps(data, indent=2), overwrite=True)
 
@@ -54,10 +51,8 @@ def _append_item_to_blob(item_data: dict) -> dict:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Start the Service Bus consumer in the background on startup
     consumer_task = asyncio.create_task(run_consumer())
     yield
-    # Gracefully cancel the consumer when the API shuts down
     consumer_task.cancel()
     try:
         await consumer_task
@@ -65,12 +60,11 @@ async def lifespan(app: FastAPI):
         logging.info("Service Bus consumer stopped gracefully.")
 
 
-app = FastAPI(title="Service Bus & Dashboard API", lifespan=lifespan)#PLEASE RE-ADD WHEN THE CONSUMER NEEDS TO BE HERE
+app = FastAPI(title="Service Bus & Dashboard API", lifespan=lifespan)
 
-# Enable CORS so your JS frontend can fetch data without browser blocks
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace "*" with your frontend URL (e.g., "http://localhost:3000")
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -130,7 +124,6 @@ async def approve_order(order_id: UUID):
         return {"message": f"Order {order_id} approved successfully"}
 
     except HTTPException:
-        # Re-raise the 404 error so it isn't caught as a 500 error below
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -138,7 +131,6 @@ async def approve_order(order_id: UUID):
 @app.get("/api/metrics")
 async def get_dashboard_metrics():
     try:
-        # Execute all three async queries at the same time
         total_revenue, items_sold, total_orders = await asyncio.gather(
             get_total_revenue(),
             get_items_sold_counts(),

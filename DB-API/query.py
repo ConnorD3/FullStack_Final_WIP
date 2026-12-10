@@ -7,16 +7,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SQL_CONN_STR = (
-    "Driver={ODBC Driver 18 for SQL Server};"
-    "Server=tcp:dbserverbest.database.windows.net,1433;"
-    "Database=free-sql-db-2071440;"
-    "Uid=azureuser;"
-    "Pwd=password123!;"
-    "Encrypt=yes;"
-    "TrustServerCertificate=no;"
-    "Connection Timeout=90;"
-)
+SQL_CONN_STR = os.environ[SQL_CONN_STR]
+
 
 from datetime import datetime, timezone
 import logging
@@ -25,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 async def insert_event(msg_id: str, payload: dict | list) -> None:
     """Inserts consumed Service Bus order data into Orders and OrderItems."""
-    # Check if payload is directly a list of item dicts (has 'name' and 'quantity')
     if isinstance(payload, list) and payload and "name" in payload[0]:
         orders = [
             {
@@ -74,17 +65,14 @@ async def insert_event(msg_id: str, payload: dict | list) -> None:
 
                     items = order.get("items", [])
 
-                    # 1. Idempotency check
                     await cursor.execute(check_order_query, (order_id,))
                     if await cursor.fetchone():
                         continue
 
-                    # 2. Insert parent order
                     await cursor.execute(
                         insert_order_query, (order_id, total_price, order_ts)
                     )
 
-                    # 3. Resolve ItemId and insert into OrderItems
                     for item in items:
                         item_name = item["name"]
                         quantity = int(item.get("quantity", 1))
@@ -109,7 +97,6 @@ async def insert_event(msg_id: str, payload: dict | list) -> None:
                 await conn.rollback()
                 raise
 
-# fetch orders that are awaiting approval
 async def get_unapproved_orders() -> list[dict]:
     query = """
     SELECT 
@@ -132,7 +119,6 @@ async def get_unapproved_orders() -> list[dict]:
             return [dict(zip(columns, row)) for row in rows]
             
 
-# Get orders that have been approved by employee
 async def get_approved_orders() -> list[dict]:
     query = """
     SELECT 
@@ -159,11 +145,9 @@ async def approve_order_in_db(order_id: str) -> bool:
 
     async with aioodbc.connect(dsn=SQL_CONN_STR) as conn:
         async with conn.cursor() as cursor:
-            # Await the query execution
             await cursor.execute(query, (str(order_id),))
             rows_updated = cursor.rowcount
 
-            # Await the commit
             await conn.commit()
 
             return rows_updated > 0
