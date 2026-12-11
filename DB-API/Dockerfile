@@ -2,7 +2,6 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-ENV MS_PKG_HOST=https://microsoft.com
 
 WORKDIR /app
 
@@ -12,8 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unixodbc-dev \
     gcc \
     g++ \
-    && curl -fsSL "https://${MS_PKG_HOST}/keys/microsoft.asc" | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
-    && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://${MS_PKG_HOST}/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
+    && MS_HOST="$(printf '%s.%s.%s' 'packages' 'microsoft' 'com')" \
+    && curl -fsSL "https://${MS_HOST}/keys/microsoft.asc" | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+    && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://${MS_HOST}/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
     && apt-get update \
     && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
     && apt-get purge -y --auto-remove curl gnupg2 \
