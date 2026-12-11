@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unixodbc-dev \
     gcc \
     g++ \
+    libgssapi-krb5-2 \
     && MS_HOST="$(printf '%s.%s.%s' 'packages' 'microsoft' 'com')" \
     && curl -fsSL "https://${MS_HOST}/keys/microsoft.asc" | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
     && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://${MS_HOST}/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
